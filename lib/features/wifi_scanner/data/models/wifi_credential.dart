@@ -18,7 +18,7 @@ class WifiCandidate {
 
   @override
   String toString() {
-    final shown = type == WifiCandidateType.password ? maskSecret(value) : value;
+    final shown = maskSecret(value);
     return 'WifiCandidate(${type.name}: $shown, ${score.toStringAsFixed(2)})';
   }
 }
@@ -86,6 +86,6 @@ class WifiCredential {
   // 비밀번호가 로그/크래시 리포트에 그대로 찍히지 않도록 마스킹한다.
   @override
   String toString() =>
-      'WifiCredential(ssid: $ssid (${ssidConfidence.toStringAsFixed(2)}), '
+      'WifiCredential(ssid: ${maskSecret(ssid)} (${ssidConfidence.toStringAsFixed(2)}), '
       'password: ${maskSecret(password)} (${passwordConfidence.toStringAsFixed(2)}))';
 }

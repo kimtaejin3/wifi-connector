@@ -78,11 +78,11 @@ void main() {
       for (var i = 0; i < 1000; i++) {
         voter.add(reading);
         final next = voter.vote().heldOver(shown);
-        if (next != shown) updates++;
+        if (next.bannerContent != shown.bannerContent) updates++;
         shown = next;
       }
     });
-    stdout.writeln('changed votes / 1000 = $updates');
+    stdout.writeln('banner updates / 1000 = $updates');
     final history = WifiHistoryStore(store: InMemoryStore());
     for (var i = 0; i < WifiHistoryStore.maxEntries; i++) {
       await history.save(entry('sample$i'));

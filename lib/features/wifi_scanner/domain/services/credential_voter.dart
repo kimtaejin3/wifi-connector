@@ -38,6 +38,9 @@ class VoteResult {
   /// 셔터 없이 결과를 보여줘도 될 만큼 두 항목 모두 여러 프레임에서 일치함.
   bool get isStable => (ssid?.isStable ?? false) && (password?.isStable ?? false);
 
+  /// 실시간 카드에 보이는 정보만 비교한다. 확인 버튼은 최신 투표 전체를 읽는다.
+  (String, bool)? get bannerContent => isStable ? (ssid!.value, password!.value.isNotEmpty) : null;
+
   /// 화면에 유지할 결과. 손이 흔들리거나 안내문이 잠시 벗어나 투표가 불안정해져도
   /// [shown]을 그대로 두고, 다른 값이 안정되게 읽혔을 때만 바꾸거나 지운다.
   VoteResult heldOver(VoteResult shown) {
@@ -165,6 +168,20 @@ class CredentialVoter {
   /// 가장 흔한 길이의 판독끼리 글자 위치별 다수결.
   static VotedField? voteValues(List<(String, int)> readings, {bool trailingTilde = false}) {
     if (readings.isEmpty) return null;
+
+    // 모두 같으면 길이별·글자별 표 집계 없이도 모든 자리의 일치율은 1이다.
+    final first = readings.first.$1;
+    var total = 0;
+    for (final (value, weight) in readings) {
+      if (value != first || weight <= 0) {
+        total = 0;
+        break;
+      }
+      total += weight;
+    }
+    if (total > 0) {
+      return VotedField(value: first, support: total, agreement: 1, uncertainIndexes: const {});
+    }
 
     final weightByLength = <int, int>{};
     for (final (value, weight) in readings) {

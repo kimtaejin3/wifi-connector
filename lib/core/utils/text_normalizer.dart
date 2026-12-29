@@ -8,6 +8,8 @@ const gapMarker = '\u2009';
 /// 글꼴 때문에 생긴 오인식일 뿐 실제 값일 수 없다. 이 변환은 뜻이 하나로
 /// 정해지는 문자만 다루고, 대소문자나 특수문자 자체는 바꾸지 않는다.
 String normalizeOcrText(String text) {
+  // 글자별 신뢰도를 대조할 때 ASCII 한 글자마다 버퍼를 만들 필요가 없다.
+  if (text.length == 1 && text.codeUnitAt(0) < 0x80) return text;
   final buffer = StringBuffer();
   for (final rune in text.runes) {
     // 전각 ASCII (！ ～ ) → 반각

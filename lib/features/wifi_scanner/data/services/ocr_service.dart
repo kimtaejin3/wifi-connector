@@ -141,6 +141,7 @@ class ExifFrame {
 /// (그러면 상자를 바꾸지 않는다). 디코딩 없이 헤더만 읽는다.
 Future<ExifFrame?> _readExifFrame(String path, {required bool boxesInStoredPixels}) async {
   try {
+    if (!boxesInStoredPixels) return null;
     final bytes = await File(path).readAsBytes();
     return exifFrameForBoxes(bytes, boxesInStoredPixels: boxesInStoredPixels);
   } catch (_) {
@@ -231,7 +232,7 @@ OcrLine lineFromWords({
 }) {
   Rect fix(Rect r) => frame == null ? r : uprightBox(r, orientation: frame.orientation, stored: frame.stored);
   final upBox = fix(box);
-  final upWords = [for (final w in words) OcrWord(w.text, fix(w.box))];
+  final upWords = frame == null ? words : [for (final w in words) OcrWord(w.text, fix(w.box))];
   var lineText = text;
   var lineChars = chars;
   // 가로 간격을 믿을 수 있을 때만 표시 글자를 넣는다: 방향을 못 세우는 사진(거울상)이나 기울어진 줄은
@@ -305,10 +306,12 @@ Set<int> uncertainCharIndexes(
     // 단어 간격 표시 글자([gapMarker])는 파서가 이름에서는 `_`, 비밀번호에서는 빈 문자로 바꿨다.
     // 두 경우를 모두 값과 맞춰 본다: 표시 글자를 공백으로 둔 글, 표시 글자를 뺀 글.
     for (final gap in const [' ', '']) {
+      var hasGap = false;
       final text = StringBuffer();
       final uncertain = <bool>[];
       for (final c in line.chars) {
         final ambiguous = (c.confidence ?? 1.0) < threshold || _ambiguousSymbols.contains(c.text);
+        if (c.text == gapMarker) hasGap = true;
         // 파서와 같은 정규화를 거쳐야 값과 글자가 1:1로 맞는다.
         for (final rune in (c.text == gapMarker ? gap : normalizeOcrText(c.text)).runes) {
           text.writeCharCode(rune);
@@ -322,6 +325,7 @@ Set<int> uncertainCharIndexes(
         if (start < 0) continue;
         return {for (var i = 0; i < value.length; i++) if (uncertain[start + i]) i};
       }
+      if (!hasGap) break; // 표시 글자가 없으면 두 번째 정규화와 검색 결과도 같다.
     }
   }
   return const {};
