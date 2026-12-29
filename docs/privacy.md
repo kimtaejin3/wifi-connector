@@ -1,6 +1,6 @@
 # 와이파이 렌즈 개인정보 처리방침
 
-시행일: 2026년 10월 6일 · iOS 광고 관련 조항은 iOS 1.0.16 출시일부터, Android 광고 관련 조항은 Android 1.0.16 출시일부터 적용
+시행일: 2026년 12월 29일 · iOS 광고 관련 조항은 iOS 1.0.16 출시일부터, Android 광고 관련 조항은 Android 1.0.16 출시일부터 적용
 
 공개 페이지: https://wifi-lens.vercel.app/privacy (원본은 `web/privacy/index.html`, 이 문서와 내용을 같게 유지합니다.)
 
