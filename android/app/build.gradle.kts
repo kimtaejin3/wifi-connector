@@ -43,6 +43,11 @@ android {
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
+    buildFeatures {
+        // 기록 탭 배너 광고 단위 ID를 빌드 종류별로 resValue로 넣는다 (AGP 9는 기본 꺼짐).
+        resValues = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

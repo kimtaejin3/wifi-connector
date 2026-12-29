@@ -147,7 +147,7 @@ private class HistoryBannerView(
         fun finish(country: String?) {
             if (finished) return
             finished = true
-            main.removeCallbacks(timeout)
+            timeout?.let { main.removeCallbacks(it) }
             billing?.let { runCatching { it.endConnection() } }
             billing = null
             done(country)
