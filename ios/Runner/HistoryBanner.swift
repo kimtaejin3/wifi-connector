@@ -1,10 +1,13 @@
 import AppTrackingTransparency
 import Flutter
 import GoogleMobileAds
+import StoreKit
 import UIKit
 import UserMessagingPlatform
 
-final class HistoryBannerFactory: NSObject, FlutterPlatformViewFactory {
+// Flutter creates platform views synchronously on the main thread.
+@MainActor
+final class HistoryBannerFactory: NSObject, @preconcurrency FlutterPlatformViewFactory {
   private let registrar: FlutterPluginRegistrar
 
   init(_ registrar: FlutterPluginRegistrar) {
@@ -17,13 +20,13 @@ final class HistoryBannerFactory: NSObject, FlutterPlatformViewFactory {
 }
 
 // One platform view per visible History tab. No scanner data crosses this channel.
-private final class HistoryBanner: NSObject, FlutterPlatformView, BannerViewDelegate {
+@MainActor
+private final class HistoryBanner: NSObject, @preconcurrency FlutterPlatformView, BannerViewDelegate {
   private let container = UIView()
   private weak var controller: UIViewController?
   private let channel: FlutterMethodChannel
   private var banner: BannerView?
-  private var active = false
-  private var regionCheck: URLSessionDataTask?
+  private var loadTask: Task<Void, Never>?
 
   init(id: Int64, registrar: FlutterPluginRegistrar) {
     controller = registrar.viewController
@@ -47,51 +50,66 @@ private final class HistoryBanner: NSObject, FlutterPlatformView, BannerViewDele
   func view() -> UIView { container }
 
   deinit {
-    regionCheck?.cancel()
+    loadTask?.cancel()
     channel.setMethodCallHandler(nil)
   }
 
   private func stop() {
-    active = false
-    regionCheck?.cancel()
+    loadTask?.cancel()
+    loadTask = nil
     banner?.delegate = nil
     banner?.removeFromSuperview()
     banner = nil
   }
 
-  private func load() {
-    guard !active, controller != nil, ATTrackingManager.trackingAuthorizationStatus != .authorized else { return }
-    active = true
-    // UMP .notRequired alone does not establish geography (e.g. unpublished message).
-    let url = URL(string: "https://wifi-lens.vercel.app/api/ad-region")!
-    let config = URLSessionConfiguration.ephemeral
-    config.httpCookieStorage = nil
-    config.urlCache = nil
-    config.timeoutIntervalForResource = 6
-    let session = URLSession(configuration: config)
-    regionCheck = session.dataTask(with: url) { [weak self] _, response, error in
-      guard error == nil, let http = response as? HTTPURLResponse, http.url == url,
-            http.statusCode == 204, http.value(forHTTPHeaderField: "X-Ad-Region") == "allowed" else { return }
-      DispatchQueue.main.async { self?.checkConsent() }
-    }
-    regionCheck?.resume()
-    session.finishTasksAndInvalidate()
+  // Foundation can preserve legacy names. Match them without guessing from UTC offsets.
+  private static let timeZoneAliases = [
+    "CET": "Europe/Brussels", "MET": "Europe/Brussels", "EET": "Europe/Athens",
+    "WET": "Europe/Lisbon", "GB": "Europe/London", "GB-Eire": "Europe/London",
+    "Eire": "Europe/Dublin", "Poland": "Europe/Warsaw", "Portugal": "Europe/Lisbon",
+    "Iceland": "Atlantic/Reykjavik", "Turkey": "Europe/Istanbul",
+    "Asia/Istanbul": "Europe/Istanbul", "W-SU": "Europe/Moscow",
+  ]
+
+  private static let blockedTimeZones: Set<String> = [
+    "Atlantic/Azores", "Atlantic/Madeira", "Atlantic/Canary", "Atlantic/Reykjavik",
+    "Atlantic/Jan_Mayen", "Arctic/Longyearbyen", "Asia/Nicosia", "Asia/Famagusta",
+    "America/Cayenne", "America/Guadeloupe", "America/Martinique", "America/Marigot",
+    "America/St_Barthelemy", "Indian/Mayotte", "Indian/Reunion",
+  ]
+
+  private static func allowsTimeZone(_ identifier: String) -> Bool {
+    let zone = timeZoneAliases[identifier] ?? identifier
+    return !zone.isEmpty && !zone.hasPrefix("Europe/") && !blockedTimeZones.contains(zone)
   }
 
-  private func checkConsent() {
-    guard active else { return }
-    let info = ConsentInformation.shared
-    info.requestConsentInfoUpdate(with: RequestParameters()) { [weak self] error in
-      guard error == nil, self?.active == true,
+  private var canLoad: Bool {
+    controller != nil && ATTrackingManager.trackingAuthorizationStatus != .authorized
+      && Self.allowsTimeZone(TimeZone.current.identifier)
+  }
+
+  private func load() {
+    guard loadTask == nil, canLoad else { return }
+    loadTask = Task { @MainActor [weak self] in
+      guard let storefront = await Storefront.current,
+            !Task.isCancelled, self?.canLoad == true,
+            storefront.countryCode == "KOR" || storefront.countryCode == "USA" else { return }
+
+      // UMP alone cannot establish geography. Never present a consent or privacy form.
+      let info = ConsentInformation.shared
+      do {
+        try await info.requestConsentInfoUpdate(with: RequestParameters())
+      } catch {
+        return
+      }
+      guard !Task.isCancelled, self?.canLoad == true,
             info.consentStatus == .notRequired,
             info.privacyOptionsRequirementStatus == .notRequired,
             info.canRequestAds else { return }
-      // No consent, privacy options or ATT form is ever presented.
-      Task { @MainActor [weak self] in
-        guard self?.active == true else { return }
-        await Self.startAds.value
-        self?.requestBanner()
-      }
+
+      await Self.startAds.value
+      guard !Task.isCancelled else { return }
+      self?.requestBanner()
     }
   }
 
@@ -107,8 +125,8 @@ private final class HistoryBanner: NSObject, FlutterPlatformView, BannerViewDele
     _ = await ads.start()
   }
 
-  @MainActor private func requestBanner() {
-    guard active, let controller, banner == nil,
+  private func requestBanner() {
+    guard canLoad, let controller, banner == nil,
           UIApplication.shared.applicationState == .active,
           let unit = Bundle.main.object(forInfoDictionaryKey: "HistoryBannerUnitID") as? String else { return }
     let ad = BannerView(adSize: AdSizeBanner)
@@ -124,13 +142,13 @@ private final class HistoryBanner: NSObject, FlutterPlatformView, BannerViewDele
   }
 
   func bannerViewDidReceiveAd(_ bannerView: BannerView) {
-    guard active, banner === bannerView else { return }
+    guard banner === bannerView else { return }
     container.addSubview(bannerView)
     channel.invokeMethod("loaded", arguments: nil)
   }
 
   func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
-    guard active, banner === bannerView else { return }
+    guard banner === bannerView else { return }
     stop()
     channel.invokeMethod("failed", arguments: nil)
   }

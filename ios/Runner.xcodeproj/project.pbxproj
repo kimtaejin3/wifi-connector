@@ -21,6 +21,7 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		A001CC100000000000000001 /* HistoryBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A001CC100000000000000002 /* HistoryBanner.swift */; };
 		A001CC100000000000000003 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = A001CC100000000000000004 /* GoogleMobileAds */; };
+		A001CC100000000000000006 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = A001CC100000000000000007 /* GoogleUserMessagingPlatform */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -91,6 +92,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A001CC100000000000000003 /* GoogleMobileAds in Frameworks */,
+				A001CC100000000000000006 /* GoogleUserMessagingPlatform in Frameworks */,
 				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
 				58C548E1F0C3CB6524CF63EB /* Pods_Runner.framework in Frameworks */,
 			);
@@ -225,6 +227,7 @@
 			name = Runner;
 			packageProductDependencies = (
 				A001CC100000000000000004 /* GoogleMobileAds */,
+				A001CC100000000000000007 /* GoogleUserMessagingPlatform */,
 				78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */,
 			);
 			productName = Runner;
@@ -262,6 +265,7 @@
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
 				A001CC100000000000000005 /* GoogleMobileAds */,
+				A001CC100000000000000008 /* GoogleUserMessagingPlatform */,
 				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "FlutterGeneratedPluginSwiftPackage" */,
 			);
 			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
@@ -797,6 +801,14 @@
 				version = 13.13.0;
 			};
 		};
+		A001CC100000000000000008 /* GoogleUserMessagingPlatform */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git";
+			requirement = {
+				kind = exactVersion;
+				version = 3.1.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -808,6 +820,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A001CC100000000000000005 /* GoogleMobileAds */;
 			productName = GoogleMobileAds;
+		};
+		A001CC100000000000000007 /* GoogleUserMessagingPlatform */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A001CC100000000000000008 /* GoogleUserMessagingPlatform */;
+			productName = GoogleUserMessagingPlatform;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
