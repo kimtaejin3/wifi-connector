@@ -1,0 +1,9 @@
+// Google iOS sample app + fixed-size banner. Never replace these two with live IDs.
+WIFI_TEST_APP_ID = ca-app-pub-3940256099942544~1458002511
+WIFI_TEST_BANNER_ID = ca-app-pub-3940256099942544/2934735716
+
+// Live IDs for Release only. Debug and Profile use the sample pair.
+WIFI_RELEASE_APP_ID = ca-app-pub-4525261509519201~1750329112
+WIFI_RELEASE_BANNER_ID = ca-app-pub-4525261509519201/1262197775
+
+OTHER_LDFLAGS = $(inherited) -ObjC

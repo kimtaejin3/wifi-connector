@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../data/models/saved_wifi.dart';
 import '../../data/models/wifi_credential.dart';
 import '../../data/services/wifi_history_store.dart';
+import '../widgets/history_banner.dart';
 import 'wifi_result_screen.dart';
 
 /// 스토어에 등록한 것과 같은 개인정보 처리방침. 앱 안에서도 볼 수 있어야 한다 (Google Play 정책).
@@ -98,6 +99,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final p = AppPalette.of(context);
     final entries = _entries;
     return Scaffold(
+      bottomNavigationBar: const HistoryBanner(),
       body: SafeArea(
         bottom: false,
         child: switch (entries) {

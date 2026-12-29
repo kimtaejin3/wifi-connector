@@ -22,5 +22,5 @@ class SavedWifi {
 
   // 비밀번호가 로그에 찍히지 않도록 한다.
   @override
-  String toString() => 'SavedWifi($ssid, ${isOpen ? 'open' : '********'}, $savedAt)';
+  String toString() => 'SavedWifi(${isOpen ? 'open' : '********'}, $savedAt)';
 }

@@ -45,7 +45,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
     'CameraAccessRestricted',
   };
 
-  /// 실시간 인식 프레임 간격. 두 인식기를 함께 돌리므로 너무 촘촘하면 발열만 늘어난다.
+  /// 실시간 인식 프레임 간격. 너무 촘촘하면 발열이 늘어난다.
   static const _liveInterval = Duration(milliseconds: 350);
 
   /// 이름표로 찾은 값의 최소 점수. 이름표 없이 추측한 값은 0.55 이하다.
@@ -305,6 +305,8 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
     _lastFrameAt = now;
     try {
       final results = await _ocr.recognizeImage(input);
+      // 탭 이동·백그라운드 전환으로 해제한 카메라의 판독을 새 투표에 섞지 않는다.
+      if (!mounted || controller != _controller) return;
       final inside = _insideGuide(results, image, rotation);
       final preferred = _script.update(inside);
       var credential = _extractor.fromOcrResults(inside, preferred: preferred);
@@ -317,7 +319,12 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       _voter.add(credential);
       // 한 번 안정된 결과는 카메라가 흔들려도 유지한다. 다른 값이 안정되면 그때 바뀐다.
       final vote = _voter.vote().heldOver(_liveVote);
-      if (mounted && _streaming && vote != _liveVote) setState(() => _liveVote = vote);
+      if (!_streaming) return;
+      if (vote.bannerContent != _liveVote.bannerContent) {
+        setState(() => _liveVote = vote);
+      } else {
+        _liveVote = vote;
+      }
     } on Exception {
       // 프레임 하나의 실패는 무시한다.
     } finally {
@@ -534,8 +541,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
   Widget _buildScanner() {
     final controller = _controller;
     final ready = controller != null && controller.value.isInitialized;
-    final vote = _liveVote;
-    final showBanner = ready && !_processing && vote.isStable;
+    final banner = ready && !_processing ? _liveVote.bannerContent : null;
 
     return LayoutBuilder(builder: (context, constraints) {
       _viewSize = constraints.biggest;
@@ -581,13 +587,13 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
                 children: [
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
-                    child: showBanner
+                    child: banner != null
                         ? Padding(
                             key: const ValueKey('banner'),
                             padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                             child: LiveResultBanner(
-                              ssid: vote.ssid!.value,
-                              hasPassword: vote.password!.value.isNotEmpty,
+                              ssid: banner.$1,
+                              hasPassword: banner.$2,
                               onConfirm: _confirmLive,
                             ),
                           )

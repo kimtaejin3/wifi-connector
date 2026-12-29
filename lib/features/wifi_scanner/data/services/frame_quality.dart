@@ -40,16 +40,17 @@ double lumaSharpness(
   final y1 = height * 3 ~/ 4;
   if (x1 - x0 < 2 || y1 - y0 < 2) return 0;
 
-  int at(int x, int y) => bytes[y * bytesPerRow + x * bytesPerPixel + channel];
   final last = (y1 - 1) * bytesPerRow + (x1 - 1) * bytesPerPixel + channel;
   if (last >= bytes.length) return 0;
 
   var sum = 0;
   var count = 0;
   for (var y = y0; y < y1 - 1; y += step) {
+    var index = y * bytesPerRow + x0 * bytesPerPixel + channel;
     for (var x = x0; x < x1 - 1; x += step) {
-      final p = at(x, y);
-      sum += (at(x + 1, y) - p).abs() + (at(x, y + 1) - p).abs();
+      final p = bytes[index];
+      sum += (bytes[index + bytesPerPixel] - p).abs() + (bytes[index + bytesPerRow] - p).abs();
+      index += step * bytesPerPixel;
       count++;
     }
   }
