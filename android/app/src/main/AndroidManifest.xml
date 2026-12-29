@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <!-- 광고 SDK가 합쳐 넣는 광고 ID 권한은 쓰지 않는다. -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
     <!-- Wi-Fi 켜짐 여부 확인 (normal 권한, 런타임 요청 없음) -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Android 10 네트워크 제안(addNetworkSuggestions)에 필요 (normal 권한) -->
@@ -38,6 +41,15 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- AdMob 앱 ID. debug·profile은 테스트 ID, release는 android/ads.properties의 실제 ID (app/build.gradle.kts). -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+        <!-- 광고 SDK가 앱 시작 때 스스로 초기화하지 않게 한다. 기록 탭을 열고 조건을 통과한 뒤에만 초기화한다. -->
+        <provider
+            android:name="com.google.android.gms.ads.MobileAdsInitProvider"
+            android:authorities="${applicationId}.mobileadsinitprovider"
+            tools:node="remove" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

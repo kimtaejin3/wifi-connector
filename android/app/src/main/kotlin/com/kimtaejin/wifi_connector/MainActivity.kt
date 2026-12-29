@@ -7,5 +7,10 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         flutterEngine.plugins.add(WifiConnectorPlugin())
+        // Register only the factory. Opening History starts the eligibility checks.
+        flutterEngine.platformViewsController.registry.registerViewFactory(
+            "wifi_lens/history_banner",
+            HistoryBannerFactory(this, flutterEngine.dartExecutor.binaryMessenger),
+        )
     }
 }

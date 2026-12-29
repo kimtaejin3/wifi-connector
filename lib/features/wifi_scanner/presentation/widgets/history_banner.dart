@@ -32,28 +32,33 @@ class _HistoryBannerState extends State<HistoryBanner> with WidgetsBindingObserv
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS || !_visible) {
+    final platform = defaultTargetPlatform;
+    final supported = platform == TargetPlatform.iOS || platform == TargetPlatform.android;
+    if (kIsWeb || !supported || !_visible) {
       return const SizedBox.shrink();
     }
     return SafeArea(
       top: false,
       bottom: false,
       child: LayoutBuilder(
-        builder: (_, limits) =>
-            limits.maxWidth >= 320 && limits.maxHeight >= 200 ? const _IosBanner() : const SizedBox.shrink(),
+        builder: (_, limits) => limits.maxWidth >= 320 && limits.maxHeight >= 200
+            ? _NativeBanner(android: platform == TargetPlatform.android)
+            : const SizedBox.shrink(),
       ),
     );
   }
 }
 
-class _IosBanner extends StatefulWidget {
-  const _IosBanner();
+class _NativeBanner extends StatefulWidget {
+  const _NativeBanner({required this.android});
+
+  final bool android;
 
   @override
-  State<_IosBanner> createState() => _IosBannerState();
+  State<_NativeBanner> createState() => _NativeBannerState();
 }
 
-class _IosBannerState extends State<_IosBanner> {
+class _NativeBannerState extends State<_NativeBanner> {
   static const _viewType = 'wifi_lens/history_banner';
   MethodChannel? _channel;
   bool _loaded = false;
@@ -84,7 +89,9 @@ class _IosBannerState extends State<_IosBanner> {
           child: SizedBox(
             width: 320,
             height: 50,
-            child: UiKitView(viewType: _viewType, onPlatformViewCreated: _onCreated),
+            child: widget.android
+                ? AndroidView(viewType: _viewType, onPlatformViewCreated: _onCreated)
+                : UiKitView(viewType: _viewType, onPlatformViewCreated: _onCreated),
           ),
         ),
       ),

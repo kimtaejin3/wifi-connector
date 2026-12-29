@@ -12,8 +12,12 @@ import 'wifi_history_store_test.dart' show InMemoryStore, entry;
 
 void main() {
   final ios = TargetPlatformVariant.only(TargetPlatform.iOS);
+  final mobile = TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.android});
   const viewType = 'wifi_lens/history_banner';
-  final views = find.byType(UiKitView, skipOffstage: false);
+  final views = find.byWidgetPredicate(
+    (w) => w is UiKitView || w is AndroidView,
+    skipOffstage: false,
+  );
   final calls = <String>[];
   late MethodChannel channel;
   final messenger = TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
@@ -78,7 +82,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(views, findsNothing);
     expect(calls, ['load', 'dispose']);
-  }, variant: ios);
+  }, variant: mobile);
 
   testWidgets('로드 전·실패 시 높이 0, 성공 시 320×50 하나와 목록 밖 여백', (tester) async {
     await history(tester);
@@ -95,7 +99,7 @@ void main() {
     await notify(tester, 'failed');
     expect(tester.getSize(slot).height, 0);
     expect(tester.getSize(list).height, full);
-  }, variant: ios);
+  }, variant: mobile);
 
   testWidgets('저장한 항목의 결과 화면에서는 광고 뷰를 해제한다', (tester) async {
     await history(tester);
@@ -105,7 +109,7 @@ void main() {
     expect(find.byType(WifiResultScreen), findsOneWidget);
     expect(views, findsNothing);
     expect(calls, ['load', 'dispose']);
-  }, variant: ios);
+  }, variant: mobile);
 
   testWidgets('비활성화 후 늦은 콜백은 무시하고 복귀하면 다시 확인한다', (tester) async {
     await history(tester);
@@ -118,7 +122,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(calls, ['load', 'dispose', 'load']);
     expect(tester.getSize(find.byType(HistoryBanner)).height, 0);
-  }, variant: ios);
+  }, variant: mobile);
 
   testWidgets('폭이 320보다 좁으면 요청하지 않는다', (tester) async {
     await tester.binding.setSurfaceSize(const Size(319, 600));
@@ -126,12 +130,30 @@ void main() {
     await history(tester);
     expect(views, findsNothing);
     expect(calls, isEmpty);
+  }, variant: mobile);
+
+  testWidgets('Android는 AndroidView 하나를 쓰고 iOS 뷰는 만들지 않는다', (tester) async {
+    await history(tester);
+    expect(views, findsOneWidget);
+    expect(views.evaluate().single.widget, isA<AndroidView>());
+    expect(find.byType(UiKitView, skipOffstage: false), findsNothing);
+    expect(calls, ['load']);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('iOS는 UiKitView 하나를 쓰고 Android 뷰는 만들지 않는다', (tester) async {
+    await history(tester);
+    expect(views, findsOneWidget);
+    expect(views.evaluate().single.widget, isA<UiKitView>());
+    expect(find.byType(AndroidView, skipOffstage: false), findsNothing);
+    expect(calls, ['load']);
   }, variant: ios);
 
-  testWidgets('Android 등 iOS 외 플랫폼은 기록을 열어도 광고를 요청하지 않는다', (tester) async {
+  testWidgets('iOS·Android 외 플랫폼은 기록을 열어도 광고를 요청하지 않는다', (tester) async {
     await history(tester);
     expect(views, findsNothing);
     expect(calls, isEmpty);
     expect(tester.getSize(find.byType(HistoryBanner)).height, 0);
-  }, variant: TargetPlatformVariant({...TargetPlatform.values}..remove(TargetPlatform.iOS)));
+  }, variant: TargetPlatformVariant({...TargetPlatform.values}
+    ..remove(TargetPlatform.iOS)
+    ..remove(TargetPlatform.android)));
 }
