@@ -44,9 +44,16 @@ void main() {
     expect(gradle, contains('it.name == "profile"'));
     expect(gradle, contains('dependsOn(checkReleaseAdmobIds)'));
     expect(gradle, contains('preReleaseBuild'));
-    expect(RegExp(r'^WIFI_ANDROID_RELEASE_APP_ID=\s*$', multiLine: true).hasMatch(ads), isTrue);
-    expect(RegExp(r'^WIFI_ANDROID_RELEASE_BANNER_ID=\s*$', multiLine: true).hasMatch(ads), isTrue);
-    expect(RegExp(r'ca-app-pub-\d').hasMatch(ads), isFalse);
+    expect(
+      RegExp(r'^WIFI_ANDROID_RELEASE_APP_ID=(.*)$', multiLine: true).firstMatch(ads)?.group(1)?.trim(),
+      'ca-app-pub-4525261509519201~7585255517',
+    );
+    expect(
+      RegExp(r'^WIFI_ANDROID_RELEASE_BANNER_ID=(.*)$', multiLine: true).firstMatch(ads)?.group(1)?.trim(),
+      'ca-app-pub-4525261509519201/5697458779',
+    );
+    final values = ads.split('\n').where((l) => !l.trimLeft().startsWith('#')).join('\n');
+    expect(values, isNot(contains('3940256099942544')));
   });
 
   test('Android 배너는 비개인 맞춤이고 동의 창을 띄우지 않으며 우리 서버를 부르지 않는다', () {
