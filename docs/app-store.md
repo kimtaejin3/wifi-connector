@@ -15,6 +15,10 @@ App Store Connect에 그대로 붙여 넣을 수 있게 정리한 문구입니�
 | 개인정보 처리방침 URL | https://wifi-lens.vercel.app/privacy |
 | 마케팅 URL | 비워 둠 |
 
+## 1.0.16 새로운 기능
+
+같은 안내문을 계속 비출 때 중복 계산과 화면 갱신을 줄였어요. 기록 탭 아래에만 비개인 맞춤 배너 광고가 표시될 수 있어요.
+
 ## 프로모션 텍스트 (170자, 심사 없이 수정 가능)
 
 카페와 식당 벽의 Wi-Fi 안내문, 이제 비밀번호를 따라 치지 마세요. 카메라로 비추면 Wi-Fi 이름과 비밀번호를 읽고 바로 연결해 드려요.
@@ -39,8 +43,8 @@ App Store Connect에 그대로 붙여 넣을 수 있게 정리한 문구입니�
 ■ 연결한 Wi-Fi는 기록에
 연결한 Wi-Fi 이름과 비밀번호가 기록 탭에 남아 언제든 다시 확인할 수 있습니다. 기록은 기기의 키체인에만 암호화되어 저장됩니다.
 
-■ 개인정보를 밖으로 보내지 않습니다
-글자 인식은 모두 기기 안에서 처리합니다. 회원가입도, 서버도 없고, 사진은 인식 직후 지웁니다. 위치 권한도 요청하지 않습니다.
+■ 사진과 Wi-Fi 정보는 기기 안에서 처리합니다
+글자 인식은 기기에서 하고 촬영한 사진은 인식 직후 지웁니다. 위치 권한을 요청하지 않습니다. 기록 탭 아래에 비개인 맞춤 배너 광고가 하나 표시될 수 있습니다. 사진과 Wi-Fi 정보는 광고에 쓰지 않습니다.
 
 ※ Wi-Fi 연결은 iOS가 보여 주는 "Wi-Fi 네트워크에 연결하겠습니까?" 확인을 거쳐 이루어집니다.
 ※ 브라우저 로그인이 필요한 Wi-Fi는 연결 후 로그인 화면이 따로 나타납니다.
@@ -64,19 +68,26 @@ App Store Connect에 그대로 붙여 넣을 수 있게 정리한 문구입니�
 
 ## 연령 등급 설문
 
-모든 항목 "없음" / "아니요" → **4+**
+[광고(Advertising)](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/)를 **예**로 바꾸고 결과 등급을 다시 확인합니다.
 
 ## 앱 개인정보 (App Privacy)
 
-- 개발자가 데이터를 수집하나요? → **예**, 단 아래 한 항목만 (앱에 포함된 Google ML Kit SDK 때문)
-  - **진단 → 성능 데이터 / 기타 진단 데이터**
-    - 용도: 앱 기능
-    - 사용자와 연결됨: 아니요
-    - 추적에 사용: 아니요
-- 그 밖의 데이터(연락처, 위치, 사진, 식별자 등)는 수집하지 않음
+데이터 수집은 **예**를 유지합니다. 아래는 iOS 1.0.16 제출 전 확인할 답안입니다. 기기와 연결해도 사용자와 연결된 것으로 봅니다. 앱에서 직접 보내는 정보 외에 SDK와 지역 확인 서비스도 포함합니다.
 
-사진과 인식 글자는 기기 밖으로 나가지 않으므로 "사진 또는 비디오" 수집에 해당하지 않습니다.
-ML Kit의 진단 정보 전송이 없다고 판단되면 "데이터를 수집하지 않음"으로 답해도 되지만, 보수적으로 위처럼 신고하는 것을 권장합니다.
+| 항목 | 변경 | 용도 | 사용자와 연결 | 추적 |
+|---|---|---|---|---|
+| 위치 > 대략적인 위치 | 추가 | 타사 광고, 분석, 앱 기능 | 예 | 아니요 |
+| 식별자 > 기기 ID | 추가 | 타사 광고, 분석 | 예 | 아니요* |
+| 사용 데이터 > 광고 데이터 | 추가 | 타사 광고, 분석 | 예 | 아니요 |
+| 사용 데이터 > 제품 상호 작용 | 추가 | 타사 광고, 분석, 앱 기능 | 예 | 아니요 |
+| 진단 > 충돌 데이터 | 추가 검토 | 분석 | 아니요 | 아니요 |
+| 진단 > 성능 데이터 | 용도와 연결 여부 변경 | 앱 기능, 타사 광고, 분석 | 예* | 아니요 |
+| 진단 > 기타 진단 데이터 | 용도 추가 | 앱 기능, 타사 광고, 분석 | 아니요 | 아니요 |
+
+- [Google 공개 문서](https://developers.google.com/admob/ios/privacy/data-disclosure)는 13.12.0 기준입니다. 실제 [GMA 13.13.0](https://github.com/googleads/swift-package-manager-google-mobile-ads/blob/13.13.0/Package.swift)과 [UMP 3.1.0](https://github.com/googleads/swift-package-manager-google-user-messaging-platform/blob/3.1.0/Package.swift) 배포본의 `PrivacyInfo.xcprivacy`를 함께 대조했습니다. UMP는 대략적인 위치·제품 상호 작용·성능을 앱 기능에 사용한다고 선언합니다. 기존 ML Kit 진단 용도도 유지합니다.
+- **별표 항목은 출시 전 확인이 필요합니다.** Google 설명은 성능 정보를 사용자와 연결할 수 있다고 하므로 보수적으로 예로 표시했습니다. GMA 매니페스트에서는 연결 안 됨입니다. 기기 ID는 반대로 매니페스트에 추적 가능으로 선언돼 있습니다. 앱은 ATT 요청과 IDFA 사용을 하지 않고 게시자 자체 ID와 개인 맞춤을 끕니다. 비개인 맞춤만으로 추적이 없다고 단정할 수 없습니다. Xcode Archive 개인정보 보고서와 실제 광고 파트너 설정에서 다른 회사의 데이터와 결합해 광고 측정·타기팅을 하지 않는지 확인한 뒤에만 추적 아니요로 제출하세요. 확인할 수 없으면 광고 출시를 보류하세요.
+- GMA 자동 충돌 보고는 코드에서 끕니다. 표는 SDK 선언을 포함한 보수적 안입니다. 최종 빌드의 모든 SDK에서 충돌 정보가 전송되지 않는다고 확인하면 충돌 데이터는 제외합니다. SDK 선언에 있는 ‘개발자의 광고 또는 마케팅’은 자사 광고·마케팅을 하지 않는 구성이라 선택하지 않습니다. 제품 개인 맞춤, 정밀 위치, 사진·비디오, Wi-Fi 이름·비밀번호 및 인식 글자도 추가하지 않습니다.
+- [Apple 개인정보 라벨 정의](https://developer.apple.com/app-store/app-privacy-details/)와 [추적 기준](https://developer.apple.com/support/user-privacy-and-data-use/)에 따라 Vercel의 IP 로그 보관과 사용 목적도 확인하세요. 국가 확인 함수 자체에는 저장 코드가 없습니다.
 
 ## 심사 정보 (App Review 메모)
 
@@ -100,10 +111,10 @@ EXTERNAL SERVICES
 - Google ML Kit Text Recognition, on-device only. Images and recognized text never leave the device.
 - Apple NEHotspotConfigurationManager to request the join (the system alert always asks the user) and NEHotspotNetwork to confirm it. No location permission.
 - Keychain for the on-device History list.
-No server, authentication, payments, analytics, or AI/cloud services.
+- Only on History, Vercel checks the IP country and Google UMP checks whether consent is needed. If eligible, AdMob may show one non-personalized 320x50 banner. No ATT prompt, IDFA or scanner content is used. No login or payments.
 
 REGIONS
-Works the same in all regions. Recognizes Korean and Latin text.
+Scanning works in all regions and recognizes Korean and Latin text. No ads in the EEA, UK or Switzerland, or when eligibility cannot be confirmed.
 
 REGULATED CONTENT
 Not applicable.

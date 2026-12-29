@@ -1,2 +1,6 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"
 #include "Generated.xcconfig"
+
+#include "Ads.xcconfig"
+WIFI_AD_APP_ID = $(WIFI_TEST_APP_ID)
+WIFI_AD_BANNER_ID = $(WIFI_TEST_BANNER_ID)
